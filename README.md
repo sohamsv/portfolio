@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Soham Vaidya — portfolio
 
-## Getting Started
+My projects drawn as a constellation: each planet is an era of my GitHub (web, ML, analytics, AI agents), each moon a project. A chat agent (Gemini) answers questions about my work and lights up the projects it mentions.
 
-First, run the development server:
+**Everything is live from GitHub.** Add, rename, describe or delete a repo and the map, counts, archive and agent update on their own within about 10 minutes. No code changes needed.
+
+Stack: Next.js 16 (App Router, Cache Components), Tailwind CSS 4, Framer Motion, `@google/genai`.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
+npm test                     # categorising and map layout tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Name | Required | What it is |
+|---|---|---|
+| `GEMINI_API_KEY` | yes, for chat | Key from Google AI Studio. Server-side only. |
+| `GEMINI_MODEL` | no | First model to try (default `gemini-3.1-flash-lite`). If it's busy the route falls back to `gemini-3.8-flash`, then `gemini-3.5-flash`. |
+| `GITHUB_USERNAME` | no | Defaults to `sohamsv`. |
+| `GITHUB_TOKEN` | no | Fine-grained token, public repos read-only. Raises GitHub's limit from 60 to 5000 requests/hour. |
+| `REVALIDATE_SECRET` | yes | Long random string protecting `/api/revalidate`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Without a Gemini key the site still works; the chat just says it isn't set up.
 
-## Learn More
+## Controlling categories from GitHub
 
-To learn more about Next.js, take a look at the following resources:
+Each repo is placed in an era automatically, by the first rule that matches:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Topic override.** Add one of these topics to the repo on GitHub: `era-web`, `era-ml`, `era-analytics`, `era-agents`.
+2. **Keywords** in the name, description or topics (e.g. *agent, llm* → AI agents; *prediction, classification, segmentation* → ML; *GA4, dashboard, analysis, SQL* → analytics; *django, html, website* → web).
+3. **Year created** as a fallback.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Add the topic **`featured`** to pin a repo as a moon on the map (otherwise the map shows each era's most-starred, most recently updated repos). Forks and the profile README repo are hidden.
 
-## Deploy on Vercel
+## Refreshing instantly
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The data refreshes every 10 minutes by itself. To refresh right away, open:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+https://<your-site>/api/revalidate?secret=<REVALIDATE_SECRET>
+```
+
+(It also accepts signed GitHub webhooks, using `REVALIDATE_SECRET` as the webhook secret, if you want to add one to a repo.)
+
+## Where things live
+
+- `lib/github.ts` – fetches repos and profile, cached with `"use cache"` + `cacheTag("repos")`.
+- `lib/categorize.ts` – era rules, counts, ranking.
+- `lib/mapLayout.ts` – positions planets, moons and labels without overlaps, keeping the chat launcher's corner free.
+- `components/Constellation.tsx` – the animated SVG map. `components/EraList.tsx` is the phone version.
+- `components/ChatWidget.tsx` + `app/api/chat/route.ts` – the chat launcher, panel and Gemini route (rate limited, 500-character messages, last 10 turns).
+- `app/projects` – searchable archive of every repo; `app/about` – bio and era timeline.

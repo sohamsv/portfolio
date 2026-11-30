@@ -1,69 +1,54 @@
-import Image from "next/image";
+import { Constellation } from "@/components/Constellation";
+import { EraList } from "@/components/EraList";
+import { getPortfolio } from "@/lib/github";
+import { toMapRepo } from "@/lib/types";
 
-export default function Home() {
+export default async function Home() {
+  const p = await getPortfolio();
+  const repos = p.repos.map(toMapRepo);
+  const eraCount = p.eras.filter((e) => e.count > 0).length;
+  const stats = [
+    { value: String(p.total), label: "public projects" },
+    { value: String(eraCount), label: "eras of work" },
+    { value: p.firstYear === p.lastYear ? String(p.firstYear) : `${p.firstYear}–${String(p.lastYear).slice(2)}`, label: "building since" },
+    { value: (p.languages[0]?.name ?? "—").replace("Jupyter Notebook", "Jupyter"), label: "most used language" },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <>
+      <section className="flex flex-col gap-5 px-[max(5vw,16px)] pt-2">
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-3">
+          <h1 className="text-[clamp(36px,4.6vw,56px)] font-light leading-[1.02] tracking-[-0.03em]">
+            My work, as a <span className="font-extrabold">map.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="max-w-md text-[16px] leading-relaxed text-muted">
+            Data analyst turned builder. Each planet is an era of my GitHub, each moon a project. Hover to read, click
+            to open, or ask the agent.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <dl className="grid max-w-3xl grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="flex min-w-0 flex-col-reverse border-t border-line pt-2">
+              <dt className="text-[13px] text-muted">{s.label}</dt>
+              <dd className="truncate font-mono text-xl font-bold text-ink">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {p.error && (
+        <p className="mx-[max(5vw,16px)] mt-6 rounded-xl border border-web/50 px-4 py-3 text-web">
+          GitHub couldn&apos;t be reached just now, so projects are missing. Refresh in a minute.
+        </p>
+      )}
+
+      <section className="hidden px-[max(3vw,16px)] md:block" style={{ height: "clamp(520px, calc(100svh - 300px), 860px)" }}>
+        <Constellation repos={repos} />
+      </section>
+
+      <section className="px-[max(5vw,16px)] pt-6 md:hidden">
+        <EraList repos={repos} eras={p.eras} />
+      </section>
+    </>
   );
 }
