@@ -1,5 +1,7 @@
 # Soham Vaidya — portfolio
 
+**Live site: [sohamvaidya.vercel.app](https://sohamvaidya.vercel.app)**
+
 My projects drawn as a constellation: each planet is an era of my GitHub (web, ML, analytics, AI agents), each moon a project. A chat agent (Gemini) answers questions about my work and lights up the projects it mentions.
 
 **Everything is live from GitHub.** Add, rename, describe or delete a repo and the map, counts, archive and agent update on their own within about 10 minutes. No code changes needed.
@@ -55,3 +57,10 @@ https://<your-site>/api/revalidate?secret=<REVALIDATE_SECRET>
 - `components/Constellation.tsx` – the animated SVG map. `components/EraList.tsx` is the phone version.
 - `components/ChatWidget.tsx` + `app/api/chat/route.ts` – the chat launcher, panel and Gemini route (rate limited, 500-character messages, last 10 turns).
 - `app/projects` – searchable archive of every repo; `app/about` – bio and era timeline.
+
+## Deployment
+
+Hosted on Vercel and connected to this repo, so every push to `master` deploys automatically.
+
+- Live site: https://sohamvaidya.vercel.app (also https://soham-vaidya.vercel.app and https://sohamsv.vercel.app)
+- Vercel dashboard (owner only): https://vercel.com/sohamsvs-projects/portfolio
